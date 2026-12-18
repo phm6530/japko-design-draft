@@ -293,7 +293,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
   const faqTabs = J.FAQ_GROUPS;
   let faqCur = faqTabs[0].id;
   function renderFaq(animate) {
-    $('#faqTabs').innerHTML = faqTabs.map((g) => `<button type="button" role="tab" id="faqTab-${g.id}" data-faq="${g.id}" aria-selected="${g.id === faqCur}" aria-controls="faqPanel" tabindex="${g.id === faqCur ? 0 : -1}"><span class="fc-t">${g.title}</span><span class="fc-d">${FAQ_DESC[g.id] || ''}</span><svg class="fc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+    $('#faqTabs').innerHTML = faqTabs.map((g) => `<button type="button" role="tab" id="faqTab-${g.id}" data-faq="${g.id}" aria-selected="${g.id === faqCur}" aria-controls="faqPanel" tabindex="${g.id === faqCur ? 0 : -1}"><span class="qc-t">${g.title}</span><span class="qc-d">${FAQ_DESC[g.id] || ''}</span><svg class="qc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
     const g = faqTabs.find((x) => x.id === faqCur);
     $('#faqPanel').setAttribute('aria-labelledby', `faqTab-${g.id}`);
     $('#faqList').innerHTML = g.items.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
@@ -918,7 +918,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
     gsap.from('.rv-lane', { x: (i) => (i ? -80 : 80), opacity: 0, duration: 1, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: '#reviewList', start: 'top 85%' } });
     gsap.from('.faq-cats, .faq-panel', { y: 30, opacity: 0, duration: .7, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.faq-body', start: 'top 85%' } });
     gsap.fromTo('.hb-bg', { yPercent: -18 }, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.help-band', start: 'top bottom', end: 'bottom top', scrub: .6 } });
-    gsap.fromTo('.hb-top > *, .hb-inner > p, .hb-btn, .hb-qs button', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .9, stagger: .09, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.help-band', start: 'top 80%' } });
+    gsap.fromTo('.hb-top > *, .hb-inner > p, .hb-btn', { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: .9, stagger: .09, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.help-band', start: 'top 80%' } });
     gsap.from('.foot-brand > *, .foot-cols > div', { y: 24, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 85%' } });
 
   });

@@ -790,8 +790,6 @@ body, .stops, .courses, .how, .reviews, .faq, .faq details, .fare, .foot { trans
 .faq-cats button { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "t g" "d g"; align-items: center; gap: 4px 16px; padding: 20px 22px; border: 0; border-radius: 18px; background: none; color: #fff; text-align: left; transition: background .25s; }
 .faq-cats button:hover { background: rgba(255,255,255,.05); }
 .faq-cats button[aria-selected="true"] { background: var(--night-2); }
-.faq-cats button:hover .fc-t, .faq-cats button[aria-selected="true"] .fc-t { color: #fff; }
-.faq-cats button[aria-selected="true"] .fc-go { stroke: var(--amber); transform: translateX(4px); }
 .faq-list { display: grid; gap: 8px; }
 .faq details { background: var(--night-2); border-radius: 16px; padding: 0 24px; }
 .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 76px; font-size: 19px; font-weight: 700; }
@@ -967,3 +965,16 @@ dialog.spot.closing::backdrop { animation: spotFadeOut .3s ease both; }
 /* 요금 카드도 회색 바탕 없이 */
 .fv-pic { background: none; }
 .fq-cars button[aria-checked="true"] .fv-pic { background: #fff6e2; }
+
+/* 후기 제목은 가운데 */
+.reviews .sec-head { align-items: center; text-align: center; }
+
+/* 자주 묻는 질문 분류 버튼 (요금 영역과 이름이 겹치지 않게 qc-) */
+.faq-cats button { grid-template-columns: 1fr auto; grid-template-areas: "t g" "d g"; }
+.qc-t { grid-area: t; font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: #8a949e; transition: color .25s; }
+.faq-cats button:hover .qc-t, .faq-cats button[aria-selected="true"] .qc-t { color: #fff; }
+.qc-d { grid-area: d; font-size: 14px; color: #7c8792; }
+.qc-go { grid-area: g; width: 22px; height: 22px; fill: none; stroke: #5d6873; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .25s, transform .3s var(--ease); }
+.faq-cats button[aria-selected="true"] .qc-go { stroke: var(--amber); transform: translateX(4px); }
+@media (max-width: 1024px) { .qc-d { display: none; } }
+@media (max-width: 720px) { .qc-t { font-size: 17px; } }
