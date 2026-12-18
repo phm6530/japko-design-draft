@@ -218,7 +218,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
         <p class="cc-vt" aria-hidden="true">${esc(c.name)}</p>
         <div class="cc-body"><h3>${esc(c.name)}</h3>
           <div class="cc-more"><p class="cc-meta">${c.hours}시간 · ${c.stops.length}곳 · 일반 택시 ${J.yen(J.RATE.normal * c.hours)}</p><p>${esc(c.line)}</p><p class="cc-path">${esc(J.place(c.from).name)} → ${names.join(' → ')} → ${esc(J.place(c.to).name)}</p>
-          <button type="button" class="btn-amber" data-course="${c.id}">이 코스로 시작</button></div></div>
+          <button type="button" class="btn-amber" data-course-view="${c.id}">코스 자세히 보기</button></div></div>
       </li>`;
     }).join('');
     courseCur = 0;
@@ -229,7 +229,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
   (function courseCards() {
     const list = $('#courseList');
     list.addEventListener('mouseover', (e) => { const li = e.target.closest('.cc'); if (li && matchMedia('(hover: hover) and (min-width: 1025px)').matches) setCourse(+li.dataset.i); });
-    list.addEventListener('click', (e) => { const li = e.target.closest('.cc'); if (li && !e.target.closest('button')) setCourse(+li.dataset.i); });
+    list.addEventListener('click', (e) => { const li = e.target.closest('.cc'); if (li && !e.target.closest('button')) { setCourse(+li.dataset.i); const b = li.querySelector('[data-course-view]'); if (b) openCourse(b.dataset.courseView, b); } });
     list.addEventListener('focusin', (e) => { const li = e.target.closest('.cc'); courseHold = true; if (li) setCourse(+li.dataset.i); });
     list.addEventListener('focusout', () => { courseHold = false; });
     list.addEventListener('mouseenter', () => { courseHold = true; }); list.addEventListener('mouseleave', () => { courseHold = false; });
@@ -346,12 +346,13 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
 
   // 클릭 위임
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-spot],[data-car],[data-stop],[data-remove],[data-course],[data-open],[data-close],[data-close-chat]');
+    const t = e.target.closest('[data-spot],[data-car],[data-stop],[data-remove],[data-course-view],[data-course],[data-open],[data-close],[data-close-chat]');
     if (!t) return;
     if (t.dataset.spot) { openSpot(t.dataset.spot, t); return; }
     if (t.dataset.car) { st.wantJumbo = t.dataset.car === 'jumbo'; if (!st.wantJumbo) { st.luggage = false; st.pax = Math.min(st.pax, 4); } renderAll(); return; }
     if (t.dataset.stop) toggleStop(t.dataset.stop, { bg: !!t.closest('.hero') });
     else if (t.dataset.remove) toggleStop(t.dataset.remove);
+    else if (t.dataset.courseView) { if (t.closest('#spot')) setTimeout(() => openCourse(t.dataset.courseView), 340); else openCourse(t.dataset.courseView, t); }
     else if (t.dataset.course) loadCourse(t.dataset.course);
     else if (t.dataset.open) { ask0 = t.dataset.ask || null; open(t.dataset.open); ask0 = null; }
     else if (t.hasAttribute('data-close')) close(t.closest('dialog'));
@@ -396,7 +397,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
     $('#spotTip').textContent = sp.tip;
     const courses = J.COURSES.filter((c) => (c.stops || []).includes(spotId));
     $('#spotCoursesWrap').hidden = !courses.length;
-    $('#spotCourses').innerHTML = courses.map((c) => `<button type="button" data-course="${c.id}" data-close-spot>${esc(c.name)}<small>${c.hours}시간</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+    $('#spotCourses').innerHTML = courses.map((c) => `<button type="button" data-course-view="${c.id}" data-close-spot>${esc(c.name)}<small>${c.hours}시간</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
     const add = $('#spotAdd');
     add.textContent = on ? `코스에서 빼기 · 지금 ${st.stops.indexOf(spotId) + 1}번째` : '코스에 담기';
     add.classList.toggle('is-on', on);
@@ -430,6 +431,53 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
     if (e.target.closest('[data-close-spot]')) closeSpot();
   });
   spotDlg.addEventListener('cancel', (e) => { e.preventDefault(); closeSpot(); });
+
+  // ---------------- 코스 상세 창 ----------------
+  const cdDlg = $('#courseDlg');
+  let cdId = null, cdFrom = null;
+  const PIN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z"/><circle cx="8" cy="6" r="1.8"/></svg>';
+  const CLOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></svg>';
+  const FLAG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.5M3.5 3h8l-1.6 3 1.6 3h-8"/></svg>';
+  function renderCourse() {
+    const c = J.course(cdId), stops = c.stops.map(J.spot), from = J.place(c.from), to = J.place(c.to);
+    const pics = stops.slice(0, 3);
+    $('#cdPic').querySelectorAll('img').forEach((i) => i.remove());
+    $('#cdPic').insertAdjacentHTML('afterbegin', pics.map((sp) => `<img src="${imgOf(sp)}" alt="${esc(sp.alt)}">`).join(''));
+    $('#cdPic').dataset.n = pics.length;
+    $('#cdTag').textContent = c.season.length > 1 ? '겨울 · 여름' : c.season[0] === 'winter' ? '겨울 코스' : '여름 코스';
+    $('#cdTitle').textContent = c.name;
+    $('#cdMeta').innerHTML = `<span>${CLOCK}${c.hours}시간</span><span>${PIN}${stops.length}곳</span><span>${FLAG}${esc(from.name)} 출발</span>`;
+    $('#cdLine').textContent = c.line;
+    const end = (pl, label) => `<li class="cd-end"><span class="cd-dot" aria-hidden="true"></span><div><b>${esc(pl.name)}</b><small>${label}</small></div></li>`;
+    $('#cdPlan').innerHTML = end(from, '여기서 기사님을 만나요')
+      + stops.map((sp) => `<li class="cd-stop"><button type="button" data-cd-spot="${sp.id}" aria-label="${esc(sp.name)} 자세히"><img src="${imgOf(sp)}" alt="" loading="lazy"></button><div><b>${esc(sp.name)}</b><small>${esc(sp.area)} · 약 ${sp.stay}분</small><p>${esc(sp.about || sp.alt)}</p></div></li>`).join('')
+      + end(to, c.to === c.from ? '출발한 곳으로 돌아와요' : '여기서 투어가 끝나요');
+    $('#cdFare').textContent = J.yen(J.RATE.normal * c.hours);
+  }
+  function openCourse(id, from) {
+    cdId = id; cdFrom = from || null;
+    renderCourse();
+    cdDlg.showModal();
+    cdDlg.querySelector('.sp-scroll').scrollTop = 0;
+    if (hasGsap && !reduce) {
+      gsap.fromTo(cdDlg, { y: 40, scale: .96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .55, ease: 'power3.out' });
+      gsap.fromTo('#cdPic img', { scale: 1.15 }, { scale: 1, duration: 1.1, ease: 'power3.out', stagger: .06 });
+      gsap.fromTo('#courseDlg .sp-body > *:not(.cd-plan), #courseDlg .cd-plan > li, #courseDlg .sp-foot', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .04, delay: .12, ease: 'power3.out' });
+    }
+  }
+  function closeCourse(after) {
+    if (!cdDlg.open) return;
+    const done = () => { cdDlg.close(); if (hasGsap) gsap.set(cdDlg, { clearProps: 'all' }); if (after) after(); else if (cdFrom && document.contains(cdFrom)) cdFrom.focus(); };
+    if (hasGsap && !reduce) { cdDlg.classList.add('closing'); gsap.to(cdDlg, { y: 24, scale: .97, opacity: 0, duration: .3, ease: 'power2.in', onComplete: () => { cdDlg.classList.remove('closing'); done(); } }); }
+    else done();
+  }
+  $('#cdStart').addEventListener('click', () => { const id = cdId; closeCourse(() => loadCourse(id)); });
+  cdDlg.addEventListener('click', (e) => {
+    if (e.target === cdDlg || e.target.closest('[data-cd-close]')) { closeCourse(); return; }
+    const sp = e.target.closest('[data-cd-spot]');
+    if (sp) { const id = sp.dataset.cdSpot; closeCourse(() => openSpot(id)); }
+  });
+  cdDlg.addEventListener('cancel', (e) => { e.preventDefault(); closeCourse(); });
 
   // ---------------- 예약 ----------------
   const bk = { step: 0, pay: 'bank', orderNo: '', agree: false, done: null, pick: null };
