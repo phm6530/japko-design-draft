@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>잽코 — 비에이 택시투어 (시안 A)</title>
+<meta name="description" content="홋카이도 비에이·후라노를 전세 택시 한 대로. 들를 곳을 고르면 시간과 요금이 바로 나옵니다. 일반 택시 시간당 8,640엔, 2시간부터.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preload" as="image" href="../images/tree-dusk-hero.jpg">
+<link rel="stylesheet" href="style.css?v=1797581160">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#top" aria-label="잽코 홈">잽코<span>비에이 택시투어</span></a>
+  <nav class="nav" aria-label="주요 메뉴">
+    <a href="#stops">명소</a>
+    <a href="#fare">요금</a>
+    <a href="#courses">추천 코스</a>
+    <a href="#reviews">후기</a>
+    <a href="#faq">자주 묻는 질문</a>
+    <button type="button" class="link-btn nav-chat" data-open="chat">상담</button>
+  </nav>
+  <div class="bar-act">
+    <button type="button" class="link-btn" data-open="lookup">예약 조회</button>
+    <button type="button" class="link-btn" data-open="login" id="loginBtn">로그인</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 첫 화면: 명소를 누르면 배경이 그 명소로 바뀌고 미터기가 돈다 -->
+<section class="hero" id="top" aria-labelledby="heroTitle">
+  <div class="hero-media" aria-hidden="true">
+    <img class="layer is-on" id="layerA" src="../images/tree-dusk-hero.jpg" alt="">
+    <img class="layer" id="layerB" alt="">
+  </div>
+  <canvas class="fx" id="fx" aria-hidden="true"></canvas>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <h1 class="hero-title" id="heroTitle"><span class="ht-line">비에이·후라노</span><span class="ht-line ht-accent">택시투어</span></h1>
+      <p class="lede" id="lede"><span>버스 시간표 없이, 고른 곳에서 원하는 만큼.</span> <span>일반 택시 시간당 8,640엔, 2시간부터.</span></p>
+      <div class="planner">
+        <div class="planner-head">
+          <p class="chips-label" id="chipsLabel">들를 곳을 담아 보세요</p>
+          <div class="season" role="radiogroup" aria-label="계절" data-on="winter">
+            <span class="season-thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" data-season="winter" aria-checked="true" title="11~3월"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M4 7l16 10M20 7L4 17M9 3.5L12 6l3-2.5M9 20.5L12 18l3 2.5M3.5 10.5L6.5 12 3 14M20.5 10.5L17.5 12l3.5 2"/></svg><b>겨울</b></button>
+            <button type="button" role="radio" data-season="summer" aria-checked="false" title="6~9월"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><b>여름</b></button>
+          </div>
+        </div>
+        <div class="chips" id="heroChips" role="group" aria-labelledby="chipsLabel"></div>
+      </div>
+    </div>
+
+    <aside class="ride" id="meter" aria-label="예상 요금" data-ui>
+      <div class="ride-head">
+        <p class="ride-when" id="meterWhen">-</p>
+        <span class="sign" id="sign">빈차</span>
+      </div>
+      <ol class="ride-route" id="meterRoute" aria-label="경로"></ol>
+      <div class="ride-cars" role="radiogroup" aria-label="차량" id="rideCars">
+        <button type="button" role="radio" data-car="normal" aria-checked="true"><span><strong>일반 택시</strong><small>4인까지 · 시간당 8,640엔</small></span><b id="carNormal">17,280엔</b></button>
+        <button type="button" role="radio" data-car="jumbo" aria-checked="false"><span><strong>점보 택시</strong><small>5~8인·캐리어 · 시간당 10,940엔</small></span><b id="carJumbo">21,880엔</b></button>
+      </div>
+      <div class="ride-total">
+        <p>예상 택시 요금<br><span id="mHours">2시간</span> · 당일 현금</p>
+        <p class="ride-fare"><span class="digits" id="fareDigits">17,280</span>엔</p>
+      </div>
+      <button type="button" class="btn-amber ride-cta" data-open="booking" id="meterCta">이 코스로 예약하기 <small id="meterDep">예약금 15,000원</small></button>
+    </aside>
+  </div>
+
+  <p class="photo-cap" id="photoCap">해 질 녘 크리스마스 나무 · 비에이 언덕</p>
+</section>
+
+<!-- 명소: 가로로 지나가며 담는다 -->
+<section class="stops" id="stops" aria-labelledby="stopsTitle">
+  <div class="stops-pin" id="stopsPin">
+    <div class="stops-head">
+      <h2 id="stopsTitle">지나가며 담는 비에이 명소</h2>
+      <p>오른쪽으로 넘기며 마음에 드는 곳을 코스에 담으세요. 머무는 시간만큼 미터기가 올라갑니다.</p>
+    </div>
+    <div class="stops-track" id="stopsTrack"></div>
+  </div>
+</section>
+
+<!-- 요금 -->
+<section class="fare" id="fare" aria-labelledby="fareTitle">
+  <div class="sec-head">
+    <h2 id="fareTitle">요금은 시간으로만 계산해요</h2>
+    <p>계절, 거리, 들르는 곳 수와 관계없이 차량별 시간당 요금 하나예요. 차를 고르고 시간을 정하면 그대로 계산돼요.</p>
+  </div>
+  <div class="fq" aria-label="요금 계산">
+    <div class="fq-cars" data-ui role="radiogroup" aria-label="차량" id="calcVehicle">
+      <button type="button" role="radio" aria-checked="true" data-v="normal" tabindex="0">
+        <span class="fv-pic"><svg class="fv-car" viewBox="0 0 120 56" aria-hidden="true"><rect class="c-sign" x="50" y="6" width="18" height="7" rx="2"/><path class="c-body" d="M10 40v-8c0-3 2-5 5-6l14-3 12-9c2-1.5 4-2 6-2h26c3 0 5 1 7 3l9 8 13 2c4 .6 6 3 6 6v9c0 2-1.5 3-3 3H13c-2 0-3-1.5-3-3z"/><path class="c-win" d="M45 17c1-1 2.5-1.5 4-1.5h12v10H35zM65 15.5h16c2 0 3.5.7 5 2l7 7.5H65z"/><circle class="c-tire" cx="32" cy="43" r="9"/><circle class="c-hub" cx="32" cy="43" r="3.5"/><circle class="c-tire" cx="90" cy="43" r="9"/><circle class="c-hub" cx="90" cy="43" r="3.5"/></svg></span>
+        <span class="fv-name">일반 택시</span>
+        <span class="fv-meta">최대 4명 · 캐리어 없을 때</span>
+        <span class="fv-rate"><b>8,640</b>엔 / 시간</span>
+        <span class="fv-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      </button>
+      <button type="button" role="radio" aria-checked="false" data-v="jumbo" tabindex="-1">
+        <span class="fv-pic"><svg class="fv-car" viewBox="0 0 120 56" aria-hidden="true"><path class="c-body" d="M6 41V12c0-3 2-5 5-5h70c3 0 5 1 7 3l14 13 8 2c3 .7 5 3 5 6v10c0 2-1.5 3-3 3H9c-2 0-3-1.5-3-3z"/><path class="c-win" d="M12 13h18v12H12zM34 13h20v12H34zM58 13h21c1.5 0 3 .6 4 1.7L94 25H58z"/><circle class="c-tire" cx="28" cy="43" r="9"/><circle class="c-hub" cx="28" cy="43" r="3.5"/><circle class="c-tire" cx="92" cy="43" r="9"/><circle class="c-hub" cx="92" cy="43" r="3.5"/></svg></span>
+        <span class="fv-name">점보 택시</span>
+        <span class="fv-meta">5~8명 · 캐리어 있을 때</span>
+        <span class="fv-rate"><b>10,940</b>엔 / 시간</span>
+        <span class="fv-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      </button>
+      <button type="button" role="radio" aria-checked="false" data-v="fourwd" tabindex="-1">
+        <span class="fv-pic"><svg class="fv-car" viewBox="0 0 120 56" aria-hidden="true"><path class="c-body" d="M8 38V20c0-3 2-5 5-5h6l8-8c1.5-1.5 3.5-2 5.5-2H82c2.5 0 4.5 1 6 3l8 8 13 2c3 .5 5 3 5 6v12c0 2-1.5 3-3 3H11c-2 0-3-1.5-3-3z"/><path class="c-sign" d="M30 4h52v2.5H30z"/><path class="c-win" d="M30 10c1-1 2-1.5 3.5-1.5H55V20H22zM59 8.5h22c1.5 0 3 .6 4 1.7l9 9.8H59z"/><circle class="c-tire" cx="32" cy="42" r="11"/><circle class="c-hub" cx="32" cy="42" r="4"/><circle class="c-tire" cx="90" cy="42" r="11"/><circle class="c-hub" cx="90" cy="42" r="4"/></svg></span>
+        <span class="fv-name">사륜구동</span>
+        <span class="fv-meta">1~3월 시로가네 방면</span>
+        <span class="fv-rate"><b>13,640</b>엔 / 시간</span>
+        <span class="fv-check" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span>
+      </button>
+    </div>
+    <div class="fq-calc" data-ui>
+      <div class="fc-time">
+        <label class="fc-lab" for="calcRange">이용 시간</label>
+        <input type="range" id="calcRange" min="2" max="10" step="1" value="3">
+        <output id="calcHours" for="calcRange"><b>3</b>시간</output>
+      </div>
+      <p class="fc-lab2">당일 기사님께 내는 택시 요금</p>
+      <p class="fc-sum"><span class="digits" id="calcTotal">25,920</span>엔</p>
+      <p class="fc-line" id="rLine">8,640엔 × 3시간</p>
+      <button type="button" class="fq-link" data-to-hero>명소를 담고 예약하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <p class="fc-dep">예약금 15,000원은 예약할 때 따로 내요</p>
+    </div>
+    <div class="fq-rules" aria-label="이용 규정">
+      <div><h3>예약할 때</h3><ul><li>예약금 15,000원, 당일·하루 전은 20,000원</li><li>계좌이체나 스마트스토어로 내요</li><li>점보 택시는 배차 확인 후 확정</li></ul></div>
+      <div><h3>투어 당일</h3><ul><li>택시 요금은 끝나고 엔화 현금으로</li><li>현지에서 1시간씩 연장할 수 있어요</li><li>출발·도착 중 한 곳은 아사히카와 쪽</li></ul></div>
+      <div><h3>취소하려면</h3><ul><li>5일 전까지 전액 환불</li><li>그 뒤로는 환불이 안 돼요</li><li>당일 취소·노쇼는 13,000엔</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 추천 코스 -->
+<section class="courses" id="courses" aria-labelledby="coursesTitle">
+  <div class="sec-head">
+    <h2 id="coursesTitle">추천 코스로 바로 시작하기</h2>
+    <p>운영자가 자주 짜 드리는 코스예요. 불러온 뒤 명소를 빼거나 더해도 됩니다.</p>
+  </div>
+  <ul class="course-cards" id="courseList"></ul>
+</section>
+
+
+
+<!-- 이용 순서 -->
+<section class="how" id="how" aria-labelledby="howTitle">
+  <div class="sec-head">
+    <h2 id="howTitle">예약부터 출발까지</h2>
+    <p>사람이 하나하나 확인해서 확정해 드려요. 단계를 누르면 그때 하는 일을 볼 수 있어요.</p>
+  </div>
+  <div class="how-grid">
+    <ol class="how-list" id="howSteps">
+      <li><button type="button" class="how-tab" data-how="0" aria-pressed="true"><span class="hs-n" aria-hidden="true">1</span><span class="hs-copy"><span class="hs-when">지금</span><strong>코스와 날짜 고르기</strong><span class="hs-desc">명소를 담고 날짜·인원을 정하면 예약 요청이 접수돼요.</span></span></button></li>
+      <li><button type="button" class="how-tab" data-how="1" aria-pressed="false"><span class="hs-n" aria-hidden="true">2</span><span class="hs-copy"><span class="hs-when">예약 직후</span><strong>예약금 결제</strong><span class="hs-desc">계좌이체나 스마트스토어로 15,000원. 스마트스토어 주문은 자동으로 대조돼요.</span></span></button></li>
+      <li><button type="button" class="how-tab" data-how="2" aria-pressed="false"><span class="hs-n" aria-hidden="true">3</span><span class="hs-copy"><span class="hs-when">보통 하루 안</span><strong>배차 확인과 확정</strong><span class="hs-desc">현지 배차 담당에게 확인한 뒤 확정 안내와 예약확인서를 보내 드려요.</span></span></button></li>
+      <li><button type="button" class="how-tab" data-how="3" aria-pressed="false"><span class="hs-n" aria-hidden="true">4</span><span class="hs-copy"><span class="hs-when">투어 당일</span><strong>기사님과 출발</strong><span class="hs-desc">약속한 곳에서 만나 출발. 택시 요금은 끝나고 기사님께 현금으로.</span></span></button></li>
+    </ol>
+    <div class="how-stage">
+      <img id="howImg" src="../images/patchwork.jpg" alt="" loading="lazy">
+      <div class="how-phone" aria-live="polite">
+        <div class="note scene on" data-ui data-note="0">
+          <p class="sc-k">코스 짜기</p>
+          <div class="sc-map" id="howMap"></div>
+          <ol class="sc-route"><li>아사히카와역</li><li class="s">크리스마스 나무</li><li class="s">켄과 메리 나무</li><li class="s">청의 호수</li><li>비에이역</li></ol>
+          <div class="sc-pills"><span>1월 18일 (토) 10:00</span><span>2명</span><span>일반 택시 · 4시간</span></div>
+          <span class="sc-btn">예약 요청 보내기</span>
+        </div>
+        <div class="note scene" data-ui data-note="1" aria-hidden="true">
+          <p class="sc-k">예약금 결제</p>
+          <p class="sc-amount">15,000<small>원</small></p>
+          <p class="sc-sub">택시 요금과 따로, 지금은 예약금만 내요</p>
+          <div class="sc-pay">
+            <div class="on"><span class="sc-radio" aria-hidden="true"></span><span><b>계좌이체</b><small>카카오뱅크 3333-**-****** · 잽코</small></span></div>
+            <div><span class="sc-radio" aria-hidden="true"></span><span><b>네이버 스마트스토어</b><small>주문하면 자동으로 확인돼요</small></span></div>
+          </div>
+          <span class="sc-btn">입금했어요</span>
+        </div>
+        <div class="note scene sc-voucher" data-ui data-note="2" aria-hidden="true">
+          <div class="sc-vhead"><span class="note-mark" aria-hidden="true">J</span><b>예약확인서</b><span class="sc-stamp">확정</span></div>
+          <dl>
+            <div><dt>예약 번호</dt><dd>JK240118</dd></div>
+            <div><dt>일시</dt><dd>1월 18일 (토) 10:00 · 4시간</dd></div>
+            <div><dt>차량</dt><dd>일반 택시 · 4인승</dd></div>
+            <div><dt>만나는 곳</dt><dd>아사히카와역 동쪽 출구 택시 승강장</dd></div>
+            <div><dt>택시 요금</dt><dd>34,560엔 · 당일 현금</dd></div>
+          </dl>
+          <p class="sc-sub">기사님께 이 화면을 보여 주면 돼요</p>
+        </div>
+        <div class="note scene sc-sign" data-ui data-note="3" aria-hidden="true">
+          <p class="sc-board"><span>잽코 택시투어</span><b>박** 님</b></p>
+          <div class="sc-meet"><span class="live" aria-hidden="true"></span><span><b>기사님이 도착했어요</b><small>흰색 도요타 · 동쪽 출구 택시 승강장</small></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 후기 -->
+<section class="reviews" id="reviews" aria-labelledby="reviewsTitle">
+  <div class="sec-head">
+    <h2 id="reviewsTitle">다녀온 분들 이야기</h2>
+    <p>코스를 고른 이유와 그날의 기억. 이용하셨다면 예약 조회에서 후기를 남길 수 있어요.</p>
+  </div>
+  <div class="rv-wall" id="reviewList" aria-label="후기"></div>
+  <div class="rv-foot">
+    <p class="note">시안 확인용 예시 후기입니다. 실제 후기로 바꿔 주세요.</p>
+    <button type="button" class="btn-ink" data-open="lookup">후기 남기기</button>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq" aria-labelledby="faqTitle">
+  <div class="sec-head">
+    <h2 id="faqTitle">자주 묻는 질문</h2>
+    <p>궁금한 분류를 고르면 오른쪽에 답이 바로 보여요.</p>
+  </div>
+  <div class="faq-body">
+    <div class="faq-cats" role="tablist" aria-orientation="vertical" aria-label="질문 분류" id="faqTabs"></div>
+    <div class="faq-panel" role="tabpanel" id="faqPanel" aria-labelledby="faqTab-pricing">
+      <div class="faq-list" id="faqList"></div>
+    </div>
+  </div>
+</section>
+<section class="help-band" aria-labelledby="hbTitle">
+  <div class="hb-bg" aria-hidden="true"><img src="../images/tree-dusk.jpg" alt="" loading="lazy"></div>
+  <div class="hb-inner">
+    <div class="hb-top">
+      <h2 id="hbTitle">찾는 답이 없나요?</h2>
+    </div>
+    <p>상담으로 물어보면 한국어로 바로 답해 드려요. 어려운 건 상담원이 이어서 봐요.</p>
+    <button type="button" class="hb-btn" data-open="chat">상담 시작하기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="hb-qs">
+      <button type="button" data-open="chat" data-ask="숙소에서 출발해도 돼요?">숙소에서 출발해도 돼요?</button>
+      <button type="button" data-open="chat" data-ask="캐리어가 있어요">캐리어가 있어요</button>
+      <button type="button" data-open="chat" data-ask="취소하면 환불돼요?">취소하면 환불돼요?</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <div class="foot-brand">
+      <p class="foot-logo"><span class="foot-mark" aria-hidden="true">J</span>잽코</p>
+      <p>비에이·후라노 전세 택시투어. 한국어로 예약하고, 현지 기사님과 원하는 곳만 돌아요.</p>
+      <button type="button" class="btn-amber" data-open="chat">상담 시작하기</button>
+    </div>
+    <nav class="foot-cols" aria-label="하단 메뉴">
+      <div><h3>투어</h3><a href="#stops">비에이 명소</a><a href="#fare">요금·규정</a><a href="#courses">추천 코스</a></div>
+      <div><h3>예약</h3><button type="button" data-open="booking">예약하기</button><button type="button" data-open="lookup">예약 조회</button><button type="button" data-open="login">로그인</button></div>
+      <div><h3>도움말</h3><a href="#faq">자주 묻는 질문</a><button type="button" data-open="chat">상담</button><button type="button" data-open="chat" data-ask="공항 송영도 되나요?">공항 송영 문의</button></div>
+    </nav>
+  </div>
+  <div class="foot-bottom">
+    <p>© 2026 잽코 · 사업자 정보 자리 (시안)</p>
+    <p class="credits">사진: <a href="https://www.flickr.com/photos/43302713@N04/23490802821">“A Tree in Biei”</a> muneaki, CC BY 2.0 (첫 화면은 좌우 반전); <a href="https://commons.wikimedia.org/w/index.php?curid=50212353">“The Christmas-tree called in Biei”</a> oyakata, CC BY 3.0; <a href="https://commons.wikimedia.org/w/index.php?curid=106858226">“Biei Blue-pond”</a> MaedaAkihiko, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/w/index.php?curid=87611543">“Shirahige Falls”</a> OKJaguar, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/w/index.php?curid=79667528">“Tree of Ken and Mary”</a> Adam Jones, CC BY-SA 2.0; <a href="https://commons.wikimedia.org/w/index.php?curid=47240989">“Shikisai-no-oka”</a> 663highland, CC BY 2.5; <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/197747558">“Farm Tomita Lavender East”</a> 掬茶, CC BY-SA 4.0; <a href="https://www.flickr.com/photos/82540072@N06/52394922041">“The trees Next to The tree of Seven Stars”</a> The Children of the Earth, CC BY 2.0; <a href="https://commons.wikimedia.org/w/index.php?curid=120746098">“Ningle Terrace”</a> 663highland, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/w/index.php?curid=6336629">“Walking King Penguins in Asahiyama Zoo”</a> 青子守歌, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/w/index.php?curid=34765182">“140724 Biei Hokkaido”</a> 663highland, CC BY 2.5; <a href="https://commons.wikimedia.org/wiki/File:Takushinkan_birch_forest.jpg">“Takushinkan birch forest”</a> Choi2451, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/w/index.php?curid=202206085">“Biei Station”</a> 姒姓賢寧, CC BY 4.0; <a href="https://commons.wikimedia.org/w/index.php?curid=74181693">“Blue Sky And White World”</a> Yascolo, CC BY 3.0. 일부 사진(마일드세븐 언덕, 겨울 청의 호수)은 기존 사이트 자산.</p>
+  </div>
+</footer>
+
+
+<!-- 첫 화면을 지나면 떠 있는 작은 미터기 -->
+<div class="dock" id="dock" aria-label="현재 코스 요약" data-ui>
+  <button type="button" class="dock-chat" data-open="chat">상담</button>
+  <span class="sign sm" id="dockSign">빈차</span>
+  <span class="dock-fare"><span class="digits" id="dockFare">17,280</span>엔</span>
+  <span class="dock-meta" id="dockMeta">2시간 · 0곳</span>
+  <button type="button" class="btn-amber sm" data-open="booking">예약</button>
+</div>
+
+<!-- 예약 -->
+<dialog class="sheet" id="booking" aria-labelledby="bkTitle">
+  <div class="sheet-head">
+    <h2 id="bkTitle">예약하기</h2>
+    <button type="button" class="x" data-close aria-label="닫기">×</button>
+  </div>
+  <ol class="steps" id="bkSteps">
+    <li data-step="0"><span class="dot">1</span>경로</li><li data-step="1"><span class="dot">2</span>일정·인원</li><li data-step="2"><span class="dot">3</span>예약자</li><li data-step="3"><span class="dot">4</span>결제</li>
+  </ol>
+  <div class="sheet-body" id="bkBody"></div>
+  <div class="sheet-foot" id="bkFoot"></div>
+</dialog>
+
+<!-- 예약 조회 -->
+<dialog class="sheet" id="lookup" aria-labelledby="lkTitle">
+  <div class="sheet-head">
+    <h2 id="lkTitle">예약 조회</h2>
+    <button type="button" class="x" data-close aria-label="닫기">×</button>
+  </div>
+  <div class="sheet-body" id="lkBody"></div>
+</dialog>
+
+<!-- 로그인 -->
+<dialog class="spot" id="spot" aria-labelledby="spotTitle" data-ui>
+  <div class="sp-scroll">
+    <div class="sp-pic">
+      <img id="spotImg" src="" alt="">
+      <span class="sp-season" id="spotSeason"></span>
+      <button type="button" class="sp-x" data-spot-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sp-body">
+      <h2 id="spotTitle"></h2>
+      <p class="sp-meta">
+        <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z"/><circle cx="8" cy="6" r="1.8"/></svg><span id="spotArea"></span></span>
+        <span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></svg><span id="spotStay"></span></span>
+      </p>
+      <p class="sp-about" id="spotAbout"></p>
+      <p class="sp-tip"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="4.2" width="12.4" height="9" rx="2"/><circle cx="8" cy="8.7" r="2.4"/><path d="M5.6 4.2l1-1.8h2.8l1 1.8"/></svg><span id="spotTip"></span></p>
+      <div class="sp-courses-wrap" id="spotCoursesWrap"><p class="sp-h">이 명소가 들어간 코스</p><div class="sp-courses" id="spotCourses"></div></div>
+    </div>
+  </div>
+  <div class="sp-foot"><button type="button" class="sp-add" id="spotAdd">코스에 담기</button></div>
+</dialog>
+
+<dialog class="modal" id="login" aria-labelledby="lgTitle">
+  <h2 id="lgTitle">로그인</h2>
+  <p>카카오 계정으로 로그인하면 예약자 정보가 자동으로 채워지고, 내 예약을 한곳에서 볼 수 있어요.</p>
+  <button type="button" class="btn-kakao" id="kakaoBtn">카카오로 시작하기</button>
+  <button type="button" class="link-btn" data-close>나중에 할게요</button>
+</dialog>
+
+<!-- 상담: LINDA 대화 구조 + Retool/GitHub Copilot/Dovetail/Jasper 참고 -->
+<section class="chat" id="chat" aria-label="잽코 상담" data-ui hidden>
+  <header class="ch-head">
+    <span class="ch-mark" aria-hidden="true">J</span>
+    <p class="ch-title"><strong id="convoTitle">잽코 상담</strong><small><span class="live" aria-hidden="true"></span>자동 답변 · 상담원 연결 가능</small></p>
+    <button type="button" class="ch-btn" id="chatHistoryBtn" aria-label="지난 상담" aria-expanded="false"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button type="button" class="ch-btn" id="chatNew" aria-label="새 상담"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></button>
+    <button type="button" class="ch-btn" data-close-chat aria-label="상담 닫기"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <aside class="ch-history" id="chatHistory" hidden aria-label="지난 상담">
+    <button type="button" class="ch-newrow" data-newchat><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>새 상담</button>
+    <div id="chatSessions"></div>
+  </aside>
+  <div class="ch-scroll" id="chatScroll">
+    <div class="ch-empty" id="chatEmpty">
+      <span class="ch-mark lg" aria-hidden="true">J</span>
+      <p class="ch-hi">무엇을 도와드릴까요?</p>
+      <p class="ch-sub">요금, 코스, 예약 확인까지 바로 답해 드려요. 어려운 건 상담원이 이어서 봐요.</p>
+      <div class="ch-starters" id="chatSuggest"></div>
+    </div>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  </div>
+  <form class="ch-composer" id="chatForm">
+    <label class="sr" for="chatInput">메시지</label>
+    <textarea id="chatInput" rows="1" placeholder="잽코에게 물어보세요"></textarea>
+    <div class="ch-tools">
+      <button type="button" class="ch-chip" data-q="상담원과 이야기하고 싶어요">상담원 연결</button>
+      <span class="ch-hint">Enter 보내기 · Shift+Enter 줄바꿈</span>
+      <button type="submit" class="chat-send" id="chatSend" aria-label="보내기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+  </form>
+  <p class="ch-disclaimer">자동 답변은 참고용이에요. 예약 확정·변경은 상담원이 확인해요.</p>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
+<script src="../shared/core.js?v=1797581160"></script>
+<script src="app.js?v=1797581160"></script>
+</body>
+</html>
