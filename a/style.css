@@ -386,7 +386,7 @@ body, .stops, .courses, .how, .reviews, .faq, .faq details, .fare, .foot { trans
 .rv-lane { overflow: hidden; }
 .rv-track { display: flex; width: max-content; animation: rv-flow 60s linear infinite; }
 .rv-lane.rev .rv-track { animation-direction: reverse; animation-duration: 70s; }
-.rv-wall:hover .rv-track, .rv-wall:focus-within .rv-track { animation-play-state: paused; }
+.rv-wall:focus-within .rv-track { animation-play-state: paused; }
 .rv-set { display: flex; gap: 16px; padding-right: 16px; }
 @keyframes rv-flow { to { transform: translateX(-50%); } }
 .rv { display: flex; gap: 16px; align-items: flex-start; width: 440px; padding: 16px; border-radius: 20px; background: #fff; }
@@ -978,3 +978,7 @@ dialog.spot.closing::backdrop { animation: spotFadeOut .3s ease both; }
 .faq-cats button[aria-selected="true"] .qc-go { stroke: var(--amber); transform: translateX(4px); }
 @media (max-width: 1024px) { .qc-d { display: none; } }
 @media (max-width: 720px) { .qc-t { font-size: 17px; } }
+/* 명소 창: 등장 중 잠깐 넘쳐도 스크롤바가 자리를 차지해 폭이 흔들리지 않게 */
+.sp-scroll { scrollbar-width: none; overscroll-behavior: contain; }
+.sp-scroll::-webkit-scrollbar { display: none; }
+html { scrollbar-gutter: stable; }

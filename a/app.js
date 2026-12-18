@@ -275,6 +275,15 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
   });
 
   // ---------------- 후기, FAQ ----------------
+  // 후기 흐름: 마우스를 올려도 멈추지 않고 천천히 흐른다
+  (function slowOnHover() {
+    const wall = $('.rv-wall'); if (!wall) return;
+    const rate = { v: 1 };
+    const apply = () => wall.querySelectorAll('.rv-track').forEach((t) => t.getAnimations().forEach((a) => { a.playbackRate = rate.v; }));
+    const to = (v) => { if (hasGsap) gsap.to(rate, { v, duration: .8, ease: 'power2.out', onUpdate: apply, overwrite: true }); else { rate.v = v; apply(); } };
+    wall.addEventListener('mouseenter', () => to(.3));
+    wall.addEventListener('mouseleave', () => to(1));
+  })();
   (function reviewWall() {
     const card = (r) => {
       const c = J.COURSES.find((x) => x.name === r.course); const sp = c ? J.spot(c.stops[0]) : null;
