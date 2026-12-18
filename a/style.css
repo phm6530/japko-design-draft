@@ -982,32 +982,96 @@ dialog.spot.closing::backdrop { animation: spotFadeOut .3s ease both; }
 .sp-scroll { scrollbar-width: none; overscroll-behavior: contain; }
 .sp-scroll::-webkit-scrollbar { display: none; }
 
-/* 코스 상세 창: 사진 모음 + 일정표 + 아래 고정 요금·예약 */
-dialog.course-dlg { width: min(480px, calc(100vw - 32px)); max-height: min(820px, calc(100dvh - 40px)); }
-.cd-pic { position: relative; display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; margin: 8px 8px 0; aspect-ratio: 16 / 10; border-radius: 22px; overflow: hidden; }
-.cd-pic img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
-.cd-pic img:first-child { grid-row: 1 / -1; }
-.cd-pic[data-n="1"] { grid-template-columns: 1fr; }
-.cd-pic[data-n="2"] img:nth-child(2) { grid-row: 1 / -1; }
-.cd-pic .sp-season, .cd-pic .sp-x { z-index: 1; }
-.cd-plan { position: relative; display: grid; gap: 18px; margin-top: 12px; padding: 0; list-style: none; }
-.cd-plan::before { content: ""; position: absolute; left: 27px; top: 14px; bottom: 14px; width: 2px; background: #e6d3a8; }
-.cd-plan li { position: relative; display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; }
-.cd-plan b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
-.cd-plan small { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: #6b7580; }
-.cd-plan p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: #2a3038; }
-.cd-end { align-items: center !important; }
-.cd-dot { justify-self: center; width: 14px; height: 14px; border-radius: 4px; background: var(--ink); box-shadow: 0 0 0 5px #fff; /* taste-skill-ignore: ring over the timeline line */ }
-.cd-stop button { width: 56px; height: 56px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #dfe3e8; box-shadow: 0 0 0 4px #fff; /* taste-skill-ignore: ring over the timeline line */ transition: transform .25s var(--ease); }
-.cd-stop button:hover { transform: scale(1.06); }
-.cd-stop img { width: 100%; height: 100%; object-fit: cover; }
-.cd-note { margin-top: 18px; font-size: 13px; color: #6b7580; }
+
+/* 코스 상세 창 v2 (Airbnb 체험·GetYourGuide·Mindtrip 참고): 사진, 제목, 요금 크게, 들르는 곳 목록, 아래 고정 요금 */
+dialog.course-dlg { width: min(460px, calc(100vw - 32px)); max-height: min(820px, calc(100dvh - 40px)); }
+.cd-body { text-align: center; padding-top: 22px; }
+.cd-line { margin-top: 8px; font-size: 15px; line-height: 1.55; color: #4a535d; }
+.cd-price { margin-top: 20px; }
+.cd-big { font-size: 15px; font-weight: 800; color: var(--ink); }
+.cd-big b { font-size: 44px; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin-right: 2px; font-variant-numeric: tabular-nums; }
+.cd-sub { margin-top: 6px; font-size: 13px; font-weight: 600; color: #6b7580; }
+.cd-cars { display: flex; justify-content: center; gap: 18px; margin-top: 12px; padding: 0; list-style: none; font-size: 13px; color: #6b7580; }
+.cd-cars b { margin-left: 6px; color: var(--ink); font-weight: 700; }
+.cd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 28px; text-align: left; }
+.cd-head h3 { font-size: 17px; font-weight: 800; }
+.cd-head h3 span { color: #b26b00; }
+.cd-head p { font-size: 13px; font-weight: 600; color: #6b7580; }
+.cd-plan { display: grid; margin-top: 6px; padding: 0; list-style: none; text-align: left; }
+.cd-plan button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 0; border: 0; background: none; color: var(--ink); text-align: left; }
+.cd-plan img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; flex: none; transition: transform .25s var(--ease); }
+.cd-plan button:hover img { transform: scale(1.06); }
+.cd-plan span { display: grid; flex: 1; min-width: 0; }
+.cd-plan b { font-size: 16px; font-weight: 700; }
+.cd-plan small { margin-top: 2px; font-size: 13px; font-weight: 600; color: #6b7580; }
+.cd-plan svg { width: 16px; height: 16px; fill: none; stroke: #9aa4ae; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s var(--ease), stroke .2s; }
+.cd-plan button:hover svg { transform: translateX(3px); stroke: var(--ink); }
 .cd-foot { display: flex; align-items: center; gap: 16px; }
 .cd-fare { flex: none; display: grid; }
-.cd-fare small { font-size: 12px; font-weight: 600; color: #6b7580; }
 .cd-fare b { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.cd-fare small { font-size: 12px; font-weight: 600; color: #6b7580; }
 .cd-foot .sp-add { flex: 1; }
 .courses .cc { cursor: pointer; }
 @media (max-width: 720px) {
   dialog.course-dlg { width: 100vw; max-width: 100vw; max-height: 94dvh; }
+}
+/* 후기 세 줄 */
+.rv-lane.slow .rv-track { animation-duration: 80s; }
+
+/* 코스 상세 창 v3: 데스크톱은 두 칸 (왼쪽 사진, 오른쪽 내용·요금·버튼) */
+.cd-main { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+dialog.course-dlg .sp-pic { flex: none; }
+.cd-body { text-align: left; }
+.cd-cars { justify-content: flex-start; }
+@media (min-width: 900px) {
+  dialog.course-dlg { width: min(920px, calc(100vw - 64px)); height: min(600px, calc(100dvh - 64px)); }
+  dialog.course-dlg[open] { flex-direction: row; }
+  dialog.course-dlg .sp-pic { width: 50%; aspect-ratio: auto; margin: 8px 0 8px 8px; }
+  .cd-body { padding: 32px 32px 8px; }
+  dialog.course-dlg .sp-foot { padding: 16px 32px 24px; }
+}
+@media (max-width: 899px) {
+  dialog.course-dlg[open] { flex-direction: column; }
+  dialog.course-dlg .sp-pic { aspect-ratio: 16 / 9; }
+}
+@media (min-width: 900px) { .cd-foot .cd-fare { display: none; } }
+
+/* 코스 상세 창 v4 (Julienne·Airbnb 두 칸 모달 참고): 더 높게, 오른쪽 여백 넉넉히, 요소 줄이기 */
+dialog.course-dlg:focus { outline: none; }
+@media (min-width: 900px) {
+  dialog.course-dlg { width: min(960px, calc(100vw - 64px)); height: min(680px, calc(100dvh - 64px)); }
+  dialog.course-dlg .sp-pic { width: 48%; }
+  .cd-main .sp-scroll { display: flex; flex-direction: column; justify-content: center; }
+  .cd-body { padding: 56px 52px 8px; }
+  dialog.course-dlg .sp-foot { padding: 20px 52px 44px; }
+}
+.cd-body h2 { font-size: 30px; }
+.cd-line { margin-top: 10px; }
+.cd-price { margin-top: 32px; }
+.cd-sub { margin-top: 8px; }
+.cd-head { margin-top: 40px; }
+.cd-plan { gap: 4px; margin-top: 10px; }
+.cd-plan button { padding: 8px 0; }
+
+/* 코스 상세 창 v5: 목록을 누르면 왼쪽 사진과 설명이 바뀐다, 창 크게 */
+@media (min-width: 900px) {
+  dialog.course-dlg { width: min(960px, calc(100vw - 64px)); height: min(680px, calc(100dvh - 64px)); }
+  dialog.course-dlg .sp-pic { width: 50%; }
+}
+.cd-pic .sp-season { top: 16px; bottom: auto; left: 16px; }
+.cd-pic img { will-change: opacity, transform; }
+.cd-pic::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to top, rgba(8,10,14,.78), rgba(8,10,14,0)); pointer-events: none; /* taste-skill-ignore: neutral scrim under caption text */ }
+.cd-cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 28px 32px 30px; color: #fff; }
+.cd-cap b { display: block; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.cd-cap small { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.8); }
+.cd-cap p { margin-top: 10px; max-width: 34em; font-size: 15px; line-height: 1.6; color: rgba(255,255,255,.92); }
+.cd-plan button { padding: 8px 12px; margin: 0 -12px; width: calc(100% + 24px); border-radius: 16px; transition: background-color .2s; }
+.cd-plan button:hover { background: #f6f3ec; }
+.cd-plan button[aria-pressed="true"] { background: #fff3d6; }
+.cd-plan button[aria-pressed="true"] svg { stroke: #b26b00; }
+@media (max-width: 899px) {
+  dialog.course-dlg .sp-pic { aspect-ratio: 4 / 3; }
+  .cd-cap { padding: 20px 20px 18px; }
+  .cd-cap b { font-size: 20px; }
+  .cd-cap p { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 }

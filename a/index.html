@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preload" as="image" href="../images/tree-dusk-hero.jpg">
-<link rel="stylesheet" href="style.css?v=1797582120">
+<link rel="stylesheet" href="style.css?v=1797582665">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -289,21 +289,25 @@
 </dialog>
 
 <!-- 로그인 -->
-<dialog class="spot course-dlg" id="courseDlg" aria-labelledby="cdTitle" data-ui>
+<dialog class="spot course-dlg" id="courseDlg" aria-labelledby="cdTitle" tabindex="-1" data-ui>
+  <div class="sp-pic cd-pic"><img id="cdImg" alt=""><span class="sp-season" id="cdTag"></span><div class="cd-cap" aria-live="polite"><b id="cdCapName"></b><small id="cdCapMeta"></small><p id="cdCapText"></p></div><button type="button" class="sp-x" data-cd-close aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+  <div class="cd-main">
   <div class="sp-scroll">
-    <div class="cd-pic" id="cdPic"><span class="sp-season" id="cdTag"></span><button type="button" class="sp-x" data-cd-close aria-label="닫기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
-    <div class="sp-body">
+    <div class="sp-body cd-body">
       <h2 id="cdTitle"></h2>
-      <p class="sp-meta" id="cdMeta"></p>
-      <p class="sp-about" id="cdLine"></p>
-      <p class="sp-h">이렇게 돌아요</p>
-      <ol class="cd-plan" id="cdPlan"></ol>
-      <p class="cd-note">순서와 들를 곳은 예약하면서 바꿀 수 있어요.</p>
+      <p class="cd-line" id="cdLine"></p>
+      <div class="cd-price">
+        <p class="cd-big"><b id="cdFareBig"></b>엔</p>
+        <p class="cd-sub" id="cdFareSub"></p>
+      </div>
+      <div class="cd-head"><h3>들르는 곳 <span id="cdCount"></span></h3></div>
+      <ul class="cd-plan" id="cdPlan"></ul>
     </div>
   </div>
   <div class="sp-foot cd-foot">
-    <p class="cd-fare"><small>일반 택시 기준</small><b id="cdFare"></b></p>
+    <p class="cd-fare"><b id="cdFare"></b><small id="cdFootSub"></small></p>
     <button type="button" class="sp-add" id="cdStart">이 코스로 예약하기</button>
+  </div>
   </div>
 </dialog>
 <dialog class="spot" id="spot" aria-labelledby="spotTitle" data-ui>
@@ -372,7 +376,7 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollToPlugin.min.js"></script>
-<script src="../shared/core.js?v=1797582120"></script>
-<script src="app.js?v=1797582120"></script>
+<script src="../shared/core.js?v=1797582665"></script>
+<script src="app.js?v=1797582665"></script>
 </body>
 </html>

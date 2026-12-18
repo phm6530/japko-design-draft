@@ -294,7 +294,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
     const all = J.SAMPLE_REVIEWS, half = Math.ceil(all.length / 2);
     const rows = [all.slice(0, half), all.slice(half)];
     // 끊김 없이 흐르도록 같은 줄을 두 번 이어 붙이고, 복제본은 읽기 도구에서 숨긴다
-    $('#reviewList').innerHTML = rows.map((r, i) => `<div class="rv-lane${i ? ' rev' : ''}"><div class="rv-track">
+    $('#reviewList').innerHTML = rows.map((r, i) => `<div class="rv-lane${i % 2 ? ' rev' : ''}"><div class="rv-track">
       <div class="rv-set">${r.concat(r).map(card).join('')}</div><div class="rv-set" aria-hidden="true">${r.concat(r).map(card).join('')}</div></div></div>`).join('');
   })();
   // 자주 묻는 질문: 왼쪽 분류 목록, 오른쪽 그 분류의 문답 (분류는 실제 사이트의 네 가지)
@@ -438,30 +438,39 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
   const PIN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.6 5-8.5a5 5 0 0 0-10 0c0 3.9 5 8.5 5 8.5z"/><circle cx="8" cy="6" r="1.8"/></svg>';
   const CLOCK = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></svg>';
   const FLAG = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 14.5V2.5M3.5 3h8l-1.6 3 1.6 3h-8"/></svg>';
+  let cdSel = 0;
+  function showCdSpot(sp, anim) {
+    const img = $('#cdImg'), cap = $('.cd-cap');
+    const set = () => { img.src = imgOf(sp); img.alt = sp.alt; $('#cdCapName').textContent = sp.name; $('#cdCapMeta').textContent = `${sp.area} · 약 ${sp.stay}분`; $('#cdCapText').textContent = sp.about || sp.alt; };
+    if (!anim || !hasGsap || reduce) { set(); return; }
+    gsap.killTweensOf([img, cap]);
+    gsap.to([img, cap], { opacity: 0, duration: .2, ease: 'power1.in', onComplete: () => {
+      set();
+      gsap.fromTo(img, { opacity: 0, scale: 1.06 }, { opacity: 1, scale: 1, duration: .6, ease: 'power3.out' });
+      gsap.fromTo(cap, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, delay: .1, ease: 'power3.out' });
+    } });
+  }
   function renderCourse() {
     const c = J.course(cdId), stops = c.stops.map(J.spot), from = J.place(c.from), to = J.place(c.to);
-    const pics = stops.slice(0, 3);
-    $('#cdPic').querySelectorAll('img').forEach((i) => i.remove());
-    $('#cdPic').insertAdjacentHTML('afterbegin', pics.map((sp) => `<img src="${imgOf(sp)}" alt="${esc(sp.alt)}">`).join(''));
-    $('#cdPic').dataset.n = pics.length;
+    cdSel = 0; showCdSpot(stops[0], false);
     $('#cdTag').textContent = c.season.length > 1 ? '겨울 · 여름' : c.season[0] === 'winter' ? '겨울 코스' : '여름 코스';
     $('#cdTitle').textContent = c.name;
-    $('#cdMeta').innerHTML = `<span>${CLOCK}${c.hours}시간</span><span>${PIN}${stops.length}곳</span><span>${FLAG}${esc(from.name)} 출발</span>`;
     $('#cdLine').textContent = c.line;
-    const end = (pl, label) => `<li class="cd-end"><span class="cd-dot" aria-hidden="true"></span><div><b>${esc(pl.name)}</b><small>${label}</small></div></li>`;
-    $('#cdPlan').innerHTML = end(from, '여기서 기사님을 만나요')
-      + stops.map((sp) => `<li class="cd-stop"><button type="button" data-cd-spot="${sp.id}" aria-label="${esc(sp.name)} 자세히"><img src="${imgOf(sp)}" alt="" loading="lazy"></button><div><b>${esc(sp.name)}</b><small>${esc(sp.area)} · 약 ${sp.stay}분</small><p>${esc(sp.about || sp.alt)}</p></div></li>`).join('')
-      + end(to, c.to === c.from ? '출발한 곳으로 돌아와요' : '여기서 투어가 끝나요');
+    $('#cdFareBig').textContent = J.yen(J.RATE.normal * c.hours).replace('엔', '');
+    $('#cdFareSub').textContent = `일반 택시 ${c.hours}시간 기준 · ${J.place(c.from).name} 출발`;
+    $('#cdCount').textContent = `${stops.length}곳`;
+    $('#cdPlan').innerHTML = stops.map((sp, i) => `<li><button type="button" data-cd-spot="${sp.id}" aria-pressed="${i === 0}"><img src="${imgOf(sp)}" alt="" loading="lazy"><span><b>${esc(sp.name)}</b><small>${esc(sp.area)} · 약 ${sp.stay}분</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>`).join('');
     $('#cdFare').textContent = J.yen(J.RATE.normal * c.hours);
+    $('#cdFootSub').textContent = `${c.hours}시간 · 일반 택시`;
   }
   function openCourse(id, from) {
     cdId = id; cdFrom = from || null;
     renderCourse();
-    cdDlg.showModal();
+    cdDlg.showModal(); cdDlg.focus();
     cdDlg.querySelector('.sp-scroll').scrollTop = 0;
     if (hasGsap && !reduce) {
       gsap.fromTo(cdDlg, { y: 40, scale: .96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: .55, ease: 'power3.out' });
-      gsap.fromTo('#cdPic img', { scale: 1.15 }, { scale: 1, duration: 1.1, ease: 'power3.out', stagger: .06 });
+      gsap.fromTo('#cdImg', { scale: 1.12 }, { scale: 1, duration: 1.1, ease: 'power3.out', stagger: .06 });
       gsap.fromTo('#courseDlg .sp-body > *:not(.cd-plan), #courseDlg .cd-plan > li, #courseDlg .sp-foot', { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .45, stagger: .04, delay: .12, ease: 'power3.out' });
     }
   }
@@ -475,7 +484,7 @@ const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on ? '' : 'off'}" aria-h
   cdDlg.addEventListener('click', (e) => {
     if (e.target === cdDlg || e.target.closest('[data-cd-close]')) { closeCourse(); return; }
     const sp = e.target.closest('[data-cd-spot]');
-    if (sp) { const id = sp.dataset.cdSpot; closeCourse(() => openSpot(id)); }
+    if (sp && sp.getAttribute('aria-pressed') !== 'true') { $$('#cdPlan [data-cd-spot]').forEach((b) => b.setAttribute('aria-pressed', b === sp)); showCdSpot(J.spot(sp.dataset.cdSpot), true); }
   });
   cdDlg.addEventListener('cancel', (e) => { e.preventDefault(); closeCourse(); });
 
